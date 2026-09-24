@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -279,6 +280,21 @@
     }
     @media(max-width:370px){.share-actions{grid-template-columns:1fr}}
 
+    .saved-call-list{display:grid;gap:10px}
+    .saved-call-item{border:1px solid #dce8e4;background:linear-gradient(180deg,#fff,#fbfdfc);border-radius:18px;padding:14px;box-shadow:var(--shadow-soft)}
+    .saved-call-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+    .saved-call-title{font-size:15px;font-weight:850;color:var(--ink)}
+    .saved-call-sector{font-size:12px;font-weight:750;color:#4f8f82;margin-top:4px}
+    .saved-call-meta{font-size:12px;line-height:1.55;color:#6d7e79;margin-top:5px}
+    .saved-call-actions{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:11px}
+    .saved-call-actions .btn{min-height:43px;padding:9px 12px;font-size:12px}
+    .local-only-note{margin-top:10px;padding:11px 12px;border-radius:14px;background:#f4fbf9;border:1px solid #dcebe7;color:#607b74;font-size:11px;line-height:1.45}
+    .field-help{margin-top:7px;font-size:11px;color:#70827c;line-height:1.45;padding-left:3px}
+    .info-image-card{margin-top:14px;padding:12px;border:1px solid #dce8e4;border-radius:20px;background:linear-gradient(180deg,#fff,#fbfdfc);box-shadow:var(--shadow-soft)}
+    .info-image-card img{display:block;width:100%;border-radius:16px;border:1px solid #e5eeeb;box-shadow:0 8px 20px rgba(82,127,117,.08)}
+    .info-image-caption{margin-top:10px;font-size:12px;line-height:1.5;color:#5f7670;text-align:left}
+    select.control{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#6f8b84 50%),linear-gradient(135deg,#6f8b84 50%,transparent 50%);background-position:calc(100% - 20px) calc(50% - 2px),calc(100% - 14px) calc(50% - 2px);background-size:6px 6px,6px 6px;background-repeat:no-repeat;padding-right:42px}
+
     .footer-note{text-align:center;font-size:11px;color:#93a19d;padding:10px 20px 0}
     .bottom-nav{position:fixed;left:50%;bottom:9px;transform:translateX(-50%);width:calc(100% - 24px);max-width:456px;min-height:78px;background:rgba(255,255,255,.88);backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%);border:1px solid rgba(113,157,148,.16);border-radius:26px;box-shadow:0 13px 34px rgba(68,115,105,.13);z-index:70;display:flex;padding:7px 8px 17px}
     .nav-btn{flex:1;border:0;background:transparent;color:#8a9a96;border-radius:18px;font-size:11px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
@@ -332,16 +348,18 @@
 
     <main>
       <section id="tela1" class="screen active">
-        <div class="hero"><small>Hospital Napoleão Laureano</small><h2>Conclua o atendimento e siga direto para a avaliação</h2><p>Registre os dados do chamado e, em seguida, entregue este aparelho ao responsável para realizar a avaliação.</p></div>
         <div class="card">
           <div class="card-title"><div class="icon">📋</div><div><h2>Dados do atendimento</h2><p>Preencha os campos obrigatórios</p></div></div>
           <div class="field"><label for="chamado">Número do chamado</label><input class="control" id="chamado" inputmode="numeric" autocomplete="off" placeholder="Ex.: 133457"></div>
-          <div class="field"><label for="tecnico">Técnico responsável</label><input class="control" id="tecnico" autocomplete="name" placeholder="Nome do técnico"></div>
+          <div class="field"><label for="tecnico">Técnico responsável</label><select class="control" id="tecnico" autocomplete="off"><option value="">Selecione o técnico</option><option value="Paulo Roberto">Paulo Roberto</option><option value="Diego Gama">Diego Gama</option></select><div class="field-help">Escolha o técnico na lista. O campo não precisa ser digitado.</div></div>
+          <div class="field"><label for="setor">Setor <span style="font-weight:650;text-transform:none;letter-spacing:0;color:#8b9995">(obrigatório só para salvar e avaliar depois)</span></label><input class="control" id="setor" autocomplete="off" placeholder="Ex.: UTI Adulto, Bloco Cirúrgico..."></div>
           <div class="grid-2">
-            <div class="field"><label for="data">Data</label><input class="control" type="date" id="data"></div>
-            <div class="field"><label for="hora">Hora</label><input class="control" type="time" id="hora"></div>
+            <div class="field"><label for="data">Data do fim do chamado</label><input class="control" type="date" id="data"></div>
+            <div class="field"><label for="hora">Hora do fim</label><input class="control" type="time" id="hora"></div>
           </div>
           <button class="btn btn-primary" onclick="irOpcoes()">Ir para avaliação <span>→</span></button>
+          <button class="btn btn-secondary" style="margin-top:10px" onclick="salvarChamadoParaDepois()">💾 Salvar para avaliar depois</button>
+          <div class="local-only-note">🔒 Os chamados salvos para depois ficam somente neste aparelho. O setor não é enviado para a planilha de avaliações.</div>
         </div>
       </section>
 
@@ -365,7 +383,7 @@
 
           <button class="option" onclick="abrirMensagem()" style="margin-top:10px">
             <div class="option-icon">🔗</div>
-            <div class="option-copy"><b>Enviar link / WhatsApp</b><span>Copie o link ou envie a mensagem pelo WhatsApp.</span></div>
+            <div class="option-copy"><b>Enviar por WhatsApp</b><span>Copie a mensagem completa ou envie diretamente pelo WhatsApp.</span></div>
             <div class="arrow">›</div>
           </button>
 
@@ -377,19 +395,10 @@
       <section id="telaQR" class="screen">
         <button class="btn btn-light" style="margin-bottom:12px" onclick="abrir('tela2')">← Voltar</button>
         <div class="card center">
-          <div class="card-title"><div class="icon"><svg class="qr-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 14h3v3h-3zm4 0h3v3h-3zm-4 4h3v3h-3zm4 1.5h1.5V18H21v3h-3z" fill="currentColor"/></svg></div><div><h2>QR Code da avaliação</h2><p>Peça ao responsável para escanear com o celular</p></div></div>
-          <div id="qrSummary" class="summary"></div>
-          <div class="qr-stage">
-            <div class="qr-title">Escaneie para avaliar</div>
+          <div class="qr-stage" style="margin-top:0">
             <div class="qr-frame">
               <div id="qr"></div>
             </div>
-            <div class="qr-caption">Aponte a câmera do celular para o QR Code e abra o link da avaliação.</div>
-          </div>
-          <div id="qrLinkText" class="share-link-box"></div>
-          <div class="share-actions">
-            <button class="btn btn-light" onclick="copiarLinkAvaliacao()">🔗 Copiar link</button>
-            <button class="btn btn-secondary" onclick="abrirMensagem()">WhatsApp</button>
           </div>
         </div>
       </section>
@@ -397,21 +406,16 @@
       <section id="telaLink" class="screen">
         <button class="btn btn-light" style="margin-bottom:12px" onclick="abrir('tela2')">← Voltar</button>
         <div class="card">
-          <div class="card-title"><div class="icon">🔗</div><div><h2>Link da avaliação</h2><p>Envie para o responsável avaliar no próprio celular</p></div></div>
+          <div class="card-title"><div class="icon">💬</div><div><h2>Mensagem para WhatsApp</h2><p>Copie ou envie a mensagem completa</p></div></div>
           <div id="linkSummary" class="summary"></div>
 
           <div class="field">
-            <label>Link preenchido</label>
-            <div id="linkAvaliacaoTexto" class="share-link-box"></div>
-          </div>
-
-          <div class="field">
-            <label>Mensagem curta do WhatsApp</label>
+            <label>Mensagem do WhatsApp</label>
             <div id="mensagemFinal" class="share-link-box"></div>
           </div>
 
           <div class="share-actions">
-            <button class="btn btn-light" onclick="copiarLinkAvaliacao()">🔗 Copiar link</button>
+            <button class="btn btn-light" onclick="copiarMensagem()">📋 Copiar mensagem</button>
             <button class="btn btn-primary" onclick="enviarWhatsApp()">WhatsApp</button>
           </div>
         </div>
@@ -427,6 +431,7 @@
           </div>
           <div id="ratingLabel" class="rating-label">Toque nas estrelas para avaliar</div></div>
           <div class="field"><label for="comentario">Comentário (opcional)</label><textarea class="control" id="comentario" maxlength="600" placeholder="Conte como foi o atendimento..."></textarea></div>
+          <div class="message-help">📝 O comentário é opcional. <strong>Sua nota e seu comentário são confidenciais</strong> e o técnico não terá acesso a essas informações.</div>
           <button id="btnEnviar" class="btn btn-primary" onclick="enviar()">Enviar avaliação e continuar →</button>
         </div>
       </section>
@@ -457,6 +462,17 @@
 
           <button id="btnConfirmarAssinatura" class="btn btn-primary" style="margin-top:14px" onclick="confirmarAssinatura()">✓ Confirmar e gerar comprovante</button>
           <p class="footer-note" style="padding-top:12px">A nota e os comentários não aparecem no comprovante.</p>
+        </div>
+      </section>
+
+      <section id="telaSalvos" class="screen">
+        <div class="card">
+          <div class="pending-head">
+            <div class="card-title" style="margin:0"><div class="icon">💾</div><div><h2>Chamados salvos</h2><p>Para lembrar e enviar para avaliação depois</p></div></div>
+            <span id="savedCallCount" class="badge">0</span>
+          </div>
+          <div id="listaChamadosSalvos" class="saved-call-list"></div>
+          <div class="local-only-note">Esses dados ficam apenas neste aparelho e não são enviados para a planilha. Ao tocar em Abrir para avaliar, a data e a hora final do chamado são atualizadas automaticamente para aquele momento.</div>
         </div>
       </section>
 
@@ -521,7 +537,8 @@
     </main>
 
     <nav class="bottom-nav">
-      <button id="navChamados" class="nav-btn active" onclick="abrir('tela1')"><span>📋</span>Chamados</button>
+      <button id="navChamados" class="nav-btn active" onclick="novoChamado()"><span>📋</span>Novo</button>
+      <button id="navSalvos" class="nav-btn" onclick="abrir('telaSalvos')"><span>💾</span>Salvos</button>
       <button id="navOffline" class="nav-btn" onclick="abrir('tela4')"><span>☁️</span>Offline</button>
       <button id="navComprovantes" class="nav-btn" onclick="abrir('telaComprovantes')"><span>🧾</span>Comprovantes</button>
       <div class="nav-copy">© 2026 Hospital Napoleão Laureano • Engenharia Clínica</div>
@@ -556,6 +573,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     let signatureDrawing = false;
     let signatureCtx = null;
     let receiptSavingPromise = null;
+    let chamadoAbertoDosSalvos = false;
+    let chamadoSalvoAtualId = null;
     let toastTimer;
 
     const $ = id => document.getElementById(id);
@@ -569,19 +588,134 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       $('hora').value = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
     }
 
+    function carimbarFimAgora(){
+      const d = new Date();
+      const local = new Date(d.getTime() - d.getTimezoneOffset()*60000);
+      $('data').value = local.toISOString().slice(0,10);
+      $('hora').value = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    }
+
+    function obterChamadosSalvos(){
+      try{
+        const lista=JSON.parse(localStorage.getItem('chamadosSalvosParaAvaliacao')||'[]');
+        return Array.isArray(lista)?lista:[];
+      }catch(e){ return []; }
+    }
+
+    function salvarChamadoParaDepois(){
+      const chamado=$('chamado').value.trim();
+      const tecnico=$('tecnico').value.trim();
+      const setor=$('setor').value.trim();
+      if(!chamado) return mostrarToast('Informe o número do chamado.',true);
+      if(!tecnico) return mostrarToast('Selecione o técnico.',true);
+      if(!setor) return mostrarToast('Informe o setor para salvar o chamado.',true);
+
+      // Salvar para depois serve apenas como lembrete local.
+      // A data/hora FINAL do chamado só será carimbada quando o técnico clicar em "Abrir para avaliar".
+      const agora=new Date();
+      const localAgora=new Date(agora.getTime()-agora.getTimezoneOffset()*60000);
+      const salvoData=localAgora.toISOString().slice(0,10);
+      const salvoHora=`${String(agora.getHours()).padStart(2,'0')}:${String(agora.getMinutes()).padStart(2,'0')}`;
+      const lista=obterChamadosSalvos();
+      const idx=lista.findIndex(item=>String(item.chamado)===chamado);
+      const registro={
+        id: idx>=0 ? lista[idx].id : `OS-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,
+        chamado, tecnico, setor, salvoData, salvoHora, salvoEm:agora.toISOString()
+      };
+      if(idx>=0) lista[idx]=registro; else lista.unshift(registro);
+      localStorage.setItem('chamadosSalvosParaAvaliacao',JSON.stringify(lista));
+      chamadoAbertoDosSalvos=false;
+      chamadoSalvoAtualId=null;
+      carregarChamadosSalvos();
+      mostrarToast(`OS ${chamado} salva neste aparelho.`);
+      $('chamado').value='';
+      $('setor').value='';
+      nowLocal();
+      abrir('telaSalvos');
+    }
+
+    function carregarChamadosSalvos(){
+      const lista=obterChamadosSalvos();
+      if($('savedCallCount')) $('savedCallCount').textContent=lista.length;
+      if(!$('listaChamadosSalvos')) return;
+      if(!lista.length){
+        $('listaChamadosSalvos').innerHTML='<div class="pending-empty">✅ Nenhum chamado salvo para avaliar depois.</div>';
+        return;
+      }
+      $('listaChamadosSalvos').innerHTML=lista.map(item=>`
+        <div class="saved-call-item">
+          <div class="saved-call-top">
+            <div>
+              <div class="saved-call-title">OS ${escapeHTML(item.chamado)}</div>
+              <div class="saved-call-sector">📍 ${escapeHTML(item.setor||'Setor não informado')}</div>
+              <div class="saved-call-meta">${escapeHTML(item.tecnico)}<br>Salvo em: ${formatDate(item.salvoData || (item.salvoEm ? item.salvoEm.slice(0,10) : item.data))} às ${escapeHTML(item.salvoHora || (item.salvoEm ? new Date(item.salvoEm).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : item.hora || '—'))}</div>
+            </div>
+            <span class="badge">Local</span>
+          </div>
+          <div class="saved-call-actions">
+            <button class="btn btn-primary" onclick="abrirChamadoSalvo('${escapeHTML(item.id)}')">⭐ Abrir para avaliar</button>
+            <button class="btn btn-danger" onclick="excluirChamadoSalvo('${escapeHTML(item.id)}')">Excluir</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function abrirChamadoSalvo(id){
+      const item=obterChamadosSalvos().find(x=>x.id===id);
+      if(!item) return mostrarToast('Chamado salvo não encontrado.',true);
+      $('chamado').value=item.chamado||'';
+      $('tecnico').value=item.tecnico||'';
+      $('setor').value=item.setor||'';
+      // O clique em "Abrir para avaliar" define a data e a hora FINAL do chamado.
+      carimbarFimAgora();
+      chamadoAbertoDosSalvos=true;
+      chamadoSalvoAtualId=item.id;
+      if(validarDados()) abrir('tela2');
+    }
+
+    function excluirChamadoSalvo(id){
+      const lista=obterChamadosSalvos().filter(item=>item.id!==id);
+      localStorage.setItem('chamadosSalvosParaAvaliacao',JSON.stringify(lista));
+      carregarChamadosSalvos();
+      mostrarToast('Chamado removido dos salvos.');
+    }
+
+    function removerChamadoSalvoAposAvaliacao(){
+      if(!chamadoSalvoAtualId) return;
+      const lista=obterChamadosSalvos().filter(item=>item.id!==chamadoSalvoAtualId);
+      localStorage.setItem('chamadosSalvosParaAvaliacao',JSON.stringify(lista));
+      chamadoSalvoAtualId=null;
+      chamadoAbertoDosSalvos=false;
+      carregarChamadosSalvos();
+    }
+
     function updateNetworkStatus(){
       const online = navigator.onLine;
       $('networkStatus').textContent = online ? 'Online' : 'Offline';
       $('networkStatus').classList.toggle('offline', !online);
     }
 
+    function novoChamado(){
+      chamadoAbertoDosSalvos=false;
+      chamadoSalvoAtualId=null;
+      $('chamado').value='';
+      $('setor').value='';
+      $('comentario').value='';
+      notaSelecionada=0;
+      document.querySelectorAll('.stars button').forEach(el=>el.classList.remove('selected'));
+      if($('ratingLabel')) $('ratingLabel').textContent='Toque nas estrelas para avaliar';
+      nowLocal();
+      abrir('tela1');
+    }
+
     function abrir(tela){
       document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
       $(tela).classList.add('active');
-      $('navChamados').classList.toggle('active', tela !== 'tela4' && tela !== 'telaComprovantes');
+      $('navChamados').classList.toggle('active', tela === 'tela1' || tela === 'tela2' || tela === 'tela3' || tela === 'telaAssinatura' || tela === 'tela5' || tela === 'telaQR' || tela === 'telaLink');
+      $('navSalvos').classList.toggle('active', tela === 'telaSalvos');
       $('navOffline').classList.toggle('active', tela === 'tela4');
       $('navComprovantes').classList.toggle('active', tela === 'telaComprovantes');
       window.scrollTo({top:0,behavior:'smooth'});
+      if(tela === 'telaSalvos') carregarChamadosSalvos();
       if(tela === 'tela4') carregarPendencias();
       if(tela === 'telaComprovantes') carregarComprovantes();
       if(tela === 'telaAssinatura') setTimeout(prepararTelaAssinatura, 60);
@@ -593,13 +727,17 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       const data = $('data').value;
       const hora = $('hora').value;
       if(!chamado) return mostrarToast('Informe o número do chamado.', true), false;
-      if(!tecnico) return mostrarToast('Informe o nome do técnico.', true), false;
+      if(!tecnico) return mostrarToast('Selecione o técnico.', true), false;
       if(!data || !hora) return mostrarToast('Informe a data e a hora.', true), false;
       chamadoFinal = {chamado, tecnico, data, hora};
       return true;
     }
 
-    function irOpcoes(){ if(validarDados()) abrir('tela2'); }
+    function irOpcoes(){
+      // Ao seguir para avaliação, a data/hora final é sempre a hora deste clique.
+      carimbarFimAgora();
+      if(validarDados()) abrir('tela2');
+    }
 
     function summaryHTML(d){
       return `<div class="summary-row"><span>📄 Chamado</span><strong>${escapeHTML(d.chamado)}</strong></div>
@@ -682,7 +820,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       abrir('telaQR');
       $('qr').innerHTML='';
       $('qrSummary').innerHTML=summaryHTML(chamadoFinal);
-      $('qrLinkText').textContent=linkAvaliacao;
       renderCrispQR($('qr'),linkAvaliacao);
     }
 
@@ -814,6 +951,9 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         btn.textContent='✓ Confirmar e gerar comprovante';
       }
 
+      // A avaliação foi concluída. Mesmo se estiver offline, ela já sai de "Salvos para avaliar depois".
+      // Se não houver internet, a avaliação permanece apenas em "Avaliações pendentes" até sincronizar.
+      removerChamadoSalvoAposAvaliacao();
       mostrarComprovante(dados, ficouOffline, avaliadorNome, assinaturaDataURL);
     }
 
@@ -1153,7 +1293,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     function limparFormulario(){
       $('chamado').value='';
       $('tecnico').value='';
+      $('setor').value='';
       $('comentario').value='';
+      chamadoAbertoDosSalvos=false;
+      chamadoSalvoAtualId=null;
       notaSelecionada=0;
       chamadoFinal={};
       mensagemWhatsApp='';
@@ -1218,13 +1361,14 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
       mensagemWhatsApp=`Olá! 😊 O chamado *${chamadoFinal.chamado}* foi concluído por *${chamadoFinal.tecnico}*.
 
-⭐ Conta pra gente como foi o atendimento:
+⭐ Avalie o atendimento:
 ${linkAvaliacao}
+
+📝 Você pode deixar sua nota e, se quiser, também um comentário.
+🔒 Sua resposta é confidencial. O técnico não terá acesso à sua nota nem ao seu comentário.
 
 💚 Obrigada!
 *Engenharia Clínica | HNL*`;
-
-      if($('linkAvaliacaoTexto')) $('linkAvaliacaoTexto').textContent=linkAvaliacao;
 
       if($('mensagemFinal')){
         $('mensagemFinal').innerHTML=escapeHTML(mensagemWhatsApp)
@@ -1299,7 +1443,7 @@ ${linkAvaliacao}
 
     window.addEventListener('online',()=>{updateNetworkStatus();sincronizar()});
     window.addEventListener('offline',updateNetworkStatus);
-    window.addEventListener('load',()=>{nowLocal();updateNetworkStatus();carregarPendencias();carregarComprovantes();configurarAssinatura()});
+    window.addEventListener('load',()=>{nowLocal();updateNetworkStatus();carregarChamadosSalvos();carregarPendencias();carregarComprovantes();configurarAssinatura()});
     if('serviceWorker' in navigator){navigator.serviceWorker.register('./service-worker.js').catch(()=>{})}
   
     // Tela de abertura ilustrada. Some automaticamente sem interferir no fluxo do app.
