@@ -407,8 +407,6 @@
         <button class="btn btn-light" style="margin-bottom:12px" onclick="abrir('tela2')">← Voltar</button>
         <div class="card">
           <div class="card-title"><div class="icon">💬</div><div><h2>Mensagem para WhatsApp</h2><p>Copie ou envie a mensagem completa</p></div></div>
-          <div id="linkSummary" class="summary"></div>
-
           <div class="field">
             <label>Mensagem do WhatsApp</label>
             <div id="mensagemFinal" class="share-link-box"></div>
@@ -515,7 +513,7 @@
           </div>
 
           <button class="btn btn-primary" style="margin-top:10px" onclick="finalizarAvaliacao()">✓ Finalizar</button>
-          <p class="download-note">O comprovante já fica salvo automaticamente no menu <strong>Comprovantes</strong>. Depois, o técnico pode baixar a imagem ou excluir quando não precisar mais.</p>
+          <p class="download-note">O comprovante já fica salvo automaticamente no menu <strong>Comprovantes</strong>. Depois, o técnico pode compartilhar o comprovante ou excluir quando não precisar mais.</p>
         </div>
       </section>
 
@@ -526,7 +524,7 @@
               <div class="icon">🧾</div>
               <div>
                 <h2>Comprovantes</h2>
-                <p>Baixe a imagem ou exclua após o uso</p>
+                <p>Compartilhe o comprovante ou exclua após o uso</p>
               </div>
             </div>
             <span id="receiptCount" class="badge">0</span>
@@ -680,8 +678,18 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     }
 
     function removerChamadoSalvoAposAvaliacao(){
-      if(!chamadoSalvoAtualId) return;
-      const lista=obterChamadosSalvos().filter(item=>item.id!==chamadoSalvoAtualId);
+      const numeroOS=String(
+        (avaliacaoPendente && avaliacaoPendente.chamado) ||
+        (chamadoFinal && chamadoFinal.chamado) ||
+        ($('chamado') ? $('chamado').value : '') || ''
+      ).trim();
+
+      const lista=obterChamadosSalvos().filter(item=>{
+        const mesmoId=chamadoSalvoAtualId && item.id===chamadoSalvoAtualId;
+        const mesmaOS=numeroOS && String(item.chamado||'').trim()===numeroOS;
+        return !mesmoId && !mesmaOS;
+      });
+
       localStorage.setItem('chamadosSalvosParaAvaliacao',JSON.stringify(lista));
       chamadoSalvoAtualId=null;
       chamadoAbertoDosSalvos=false;
@@ -819,7 +827,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
       abrir('telaQR');
       $('qr').innerHTML='';
-      $('qrSummary').innerHTML=summaryHTML(chamadoFinal);
       renderCrispQR($('qr'),linkAvaliacao);
     }
 
@@ -1207,17 +1214,59 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
               </div>
               <div class="receipt-item-id">${escapeHTML(item.receiptId)}</div>
             </div>
-            ${item.downloadedAt ? '<span class="receipt-downloaded">Baixado</span>' : '<span class="receipt-downloaded">Salvo</span>'}
+            ${(item.sharedAt || item.downloadedAt) ? '<span class="receipt-downloaded">Compartilhado</span>' : '<span class="receipt-downloaded">Salvo</span>'}
           </div>
           <div class="receipt-actions">
-            <button class="btn btn-light" onclick="baixarComprovanteSalvo('${item.id}')">⬇️ Baixar imagem</button>
+            <button class="btn btn-light" onclick="compartilharComprovanteSalvo('${item.id}')">📤 Compartilhar comprovante</button>
             <button class="btn btn-danger" onclick="excluirComprovante('${item.id}')">🗑️ Excluir</button>
           </div>
         </div>
       `).join('');
     }
 
-    async function baixarComprovanteSalvo(id){
+    function dataUrlParaBlob(dataUrl){
+      const partes=String(dataUrl||'').split(',');
+      if(partes.length<2) throw new Error('Imagem inválida.');
+      const mimeMatch=partes[0].match(/data:([^;]+)/);
+      const mime=mimeMatch ? mimeMatch[1] : 'image/png';
+      const binario=atob(partes[1]);
+      const bytes=new Uint8Array(binario.length);
+      for(let i=0;i<binario.length;i++) bytes[i]=binario.charCodeAt(i);
+      return new Blob([bytes],{type:mime});
+    }
+
+    function salvarImagemTemporariaCordova(dataUrl,nomeArquivo){
+      return new Promise((resolve,reject)=>{
+        try{
+          if(!window.cordova || !window.cordova.file || typeof window.resolveLocalFileSystemURL!=='function'){
+            reject(new Error('Cordova File indisponível.'));
+            return;
+          }
+
+          const pasta=window.cordova.file.externalCacheDirectory || window.cordova.file.cacheDirectory || window.cordova.file.dataDirectory;
+          if(!pasta){
+            reject(new Error('Pasta temporária indisponível.'));
+            return;
+          }
+
+          const blob=dataUrlParaBlob(dataUrl);
+          const nomeSeguro=String(nomeArquivo||'comprovante.png').replace(/[^a-zA-Z0-9._-]/g,'_');
+          const nomeTemporario=`${Date.now()}_${nomeSeguro}`;
+
+          window.resolveLocalFileSystemURL(pasta,dirEntry=>{
+            dirEntry.getFile(nomeTemporario,{create:true,exclusive:false},fileEntry=>{
+              fileEntry.createWriter(writer=>{
+                writer.onwriteend=()=>resolve(fileEntry.nativeURL || fileEntry.toURL());
+                writer.onerror=err=>reject(err || new Error('Falha ao gravar arquivo.'));
+                writer.write(blob);
+              },reject);
+            },reject);
+          },reject);
+        }catch(e){ reject(e); }
+      });
+    }
+
+    async function compartilharComprovanteSalvo(id){
       const lista=obterComprovantes();
       const item=lista.find(x=>x.id===id);
 
@@ -1235,21 +1284,40 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           nomeArquivo=arquivo.nomeArquivo;
           item.imagemDataURL=dataUrl;
           item.nomeArquivo=nomeArquivo;
+          gravarListaComprovantes(lista);
         }
 
-        const link=document.createElement('a');
-        link.download=nomeArquivo;
-        link.href=dataUrl;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
+        // APK Android/Cordova: compartilha um arquivo PNG real pelo menu do aparelho.
+        if(window.plugins && window.plugins.socialsharing && typeof window.plugins.socialsharing.shareWithOptions==='function'){
+          const caminho=await salvarImagemTemporariaCordova(dataUrl,nomeArquivo);
+          await new Promise((resolve,reject)=>{
+            window.plugins.socialsharing.shareWithOptions({
+              message:`Comprovante da OS ${item.chamado||''}`,
+              subject:'Comprovante de avaliação',
+              files:[caminho],
+              chooserTitle:'Compartilhar comprovante'
+            },resolve,reject);
+          });
+        }else if(navigator.share){
+          const blob=dataUrlParaBlob(dataUrl);
+          const arquivo=new File([blob],nomeArquivo,{type:blob.type||'image/png'});
+          const dadosShare={title:'Comprovante de avaliação',text:`Comprovante da OS ${item.chamado||''}`};
+          if(!navigator.canShare || navigator.canShare({files:[arquivo]})) dadosShare.files=[arquivo];
+          await navigator.share(dadosShare);
+        }else{
+          return mostrarToast('O compartilhamento não está disponível neste aparelho.',true);
+        }
 
-        item.downloadedAt=new Date().toISOString();
+        item.sharedAt=new Date().toISOString();
         gravarListaComprovantes(lista);
         carregarComprovantes();
-        mostrarToast('Imagem do comprovante baixada.');
+        mostrarToast('Menu de compartilhamento aberto.');
       }catch(e){
-        mostrarToast('Não foi possível gerar a imagem do comprovante.',true);
+        // Cancelar o menu de compartilhamento não é um erro do comprovante.
+        const msg=String((e && (e.message||e.name))||'').toLowerCase();
+        if(msg.includes('cancel') || msg.includes('abort')) return;
+        console.error('Erro ao compartilhar comprovante:',e);
+        mostrarToast('Não foi possível compartilhar o comprovante.',true);
       }
     }
 
@@ -1348,7 +1416,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       gerarMensagem();
       if(!mensagemWhatsApp) return;
       abrir('telaLink');
-      $('linkSummary').innerHTML=summaryHTML(chamadoFinal);
     }
 
     function gerarMensagem(){
