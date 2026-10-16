@@ -454,7 +454,9 @@
 
           <div class="field">
             <label for="nomeAvaliador">Nome de quem realizou a avaliação</label>
-            <input class="control" id="nomeAvaliador" autocomplete="name" placeholder="Digite seu nome completo">
+            <form onsubmit="event.preventDefault();document.getElementById('nomeAvaliador').blur();return false;">
+              <input type="text" class="control" id="nomeAvaliador" autocomplete="name" enterkeyhint="done" placeholder="Digite seu nome completo" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();this.blur();}">
+            </form>
           </div>
 
           <div class="signature-card">
@@ -889,6 +891,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     }
 
     function iniciarTraçoAssinatura(ev){
+      // Fecha o teclado do celular ao tocar na assinatura, sem alterar o desenho.
+      if(document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)){
+        document.activeElement.blur();
+      }
       if(!signatureCtx) prepararTelaAssinatura();
       if(!signatureCtx) return;
       signatureDrawing=true;
